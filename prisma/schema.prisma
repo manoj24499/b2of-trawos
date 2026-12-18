@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Backs lib/rateLimit.ts (copied from checkin-app).
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
+
+// The 15-day program. One active row; days are derived from startDate + dayCount.
+model Program {
+  id          String   @id @default(cuid())
+  name        String
+  startDate   DateTime @db.Date
+  dayCount    Int      @default(15)
+  startTime   String   @default("09:00")
+  endTime     String   @default("13:00")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  attendance  AttendanceDay[]
+  announcements Announcement[]
+}
+
+model Parent {
+  id               String   @id @default(cuid())
+  mobile           String   @unique
+  name             String
+  relation         String
+  emergencyName    String?
+  emergencyMobile  String?
+  language         String   @default("en")
+  verifiedAt       DateTime?
+  createdAt        DateTime @default(now())
+  children         Child[]
+  pickupPeople     PickupPerson[]
+}
+
+model Child {
+  id        String   @id @default(cuid())
+  code      String   @unique // CH-001
+  parentId  String
+  parent    Parent   @relation(fields: [parentId], references: [id])
+  name      String
+  dob       DateTime @db.Date
+  allergies String[]
+  medicalNotes String?
+  photo     Bytes?
+  photoMime String?
+  consentAt DateTime?
+  createdAt DateTime @default(now())
+  attendance AttendanceDay[]
+
+  @@index([parentId])
+}
+
+model PickupPerson {
+  id        String   @id @default(cuid())
+  parentId  String
+  parent    Parent   @relation(fields: [parentId], references: [id])
+  name      String
+  relation  String
+  mobile    String
+  primary   Boolean  @default(false)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  collected AttendanceDay[]
+
+  @@index([parentId])
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  CORRECTED
+}
+
+// One row per child per program day.
+model AttendanceDay {
+  id             String   @id @default(cuid())
+  programId      String
+  program        Program  @relation(fields: [programId], references: [id])
+  childId        String
+  child          Child    @relation(fields: [childId], references: [id])
+  dayNumber      Int
+  date           DateTime @db.Date
+  checkInAt      DateTime?
+  checkInSource  String?  // KIOSK | PHONE
+  checkInPhoto   Bytes?
+  checkInPhotoMime String?
+  checkOutAt     DateTime?
+  checkOutSource String?
+  collectedById  String?
+  collectedBy    PickupPerson? @relation(fields: [collectedById], references: [id])
+  status         AttendanceStatus @default(PRESENT)
+
+  @@unique([childId, date])
+  @@index([programId, date])
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  mobile    String
+  purpose   String   // LOGIN | PICKUP
+  codeHash  String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([mobile, purpose])
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  auditEntries AuditLog[]
+}
+
+// Append-only: rows are never updated or deleted by the app.
+model AuditLog {
+  id          String   @id @default(cuid())
+  at          DateTime @default(now())
+  adminId     String?
+  admin       AdminUser? @relation(fields: [adminId], references: [id])
+  action      String
+  entity      String
+  entityId    String
+  before      Json?
+  after       Json?
+  reason      String?
+
+  @@index([entity, entityId])
+}
+
+model KioskDevice {
+  id        String   @id @default(cuid())
+  name      String
+  tokenHash String   @unique
+  lastSeen  DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  programId String
+  program   Program  @relation(fields: [programId], references: [id])
+  title     String
+  body      String
+  publishAt DateTime @default(now())
+}

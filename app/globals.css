@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* Little Scholars design tokens (calm purple + mint). See design/BRAND.md */
+:root {
+  --background: #f7f4ff;
+  --foreground: #1e1245;
+  --color-muted: #5e5880;
+  --color-line: #dcd3f3;
+  --color-primary: #5b35d5;
+  --color-primary-dark: #3e1fa8;
+  --color-primary-tint: #e9e1ff;
+  --color-mint: #58e2b8;
+  --color-mint-tint: #d6f7ea;
+  --color-mint-dark: #0a6b50;
+  --color-sun-tint: #fff3c4;
+  --color-sun-dark: #6b5200;
+  --color-pink-tint: #ffe1ea;
+  --color-pink-dark: #a3173f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
