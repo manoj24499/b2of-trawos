@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     where: { mobile },
     update: { verifiedAt: new Date() },
     create: { mobile, verifiedAt: new Date() },
-    include: { _count: { select: { children: true } } },
+    include: { _count: { select: { children: { where: { consentAt: { not: null } } } } } },
   });
   await setParentCookie({ parentId: parent.id, mobile });
   // New parents (no children yet) continue to registration; others go home.

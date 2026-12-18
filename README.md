@@ -30,3 +30,7 @@ Routes: `POST /api/auth/otp/request`, `POST /api/auth/otp/verify`, `POST /api/au
 ## Local database
 No PostgreSQL install needed: `npm run db:local` starts an embedded Postgres on port 5433 (data in `.pgdata`, gitignored).
 Then `npx prisma migrate dev` once. Default `.env.example` already points at it.
+
+## Registration (parent)
+Steps 2-6 at `/parent/register/{parent,child,photo,pickup,consent}` then `/done`. Progress is saved per step; `/parent/register` resumes at the first unfinished one.
+APIs: `PUT /api/parent/profile`, `POST /api/children`, `POST|GET /api/children/[id]/photo` (owner only), `POST /api/children/[id]/consent`, `POST /api/pickup-people`, `DELETE /api/pickup-people/[id]`.
