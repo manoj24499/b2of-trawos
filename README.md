@@ -21,3 +21,8 @@ npm install
 npx prisma migrate dev --name init
 npm run dev
 ```
+
+## Auth (parent)
+Mobile number + 6-digit OTP, no passwords. Code: 5 min expiry, 3 tries, 30 s resend cooldown, rate-limited per IP and mobile.
+Session: signed JWT in an httpOnly cookie (`ls_parent`, 30 days). `SMS_PROVIDER=console` logs codes in dev (and the API returns `devCode` outside production).
+Routes: `POST /api/auth/otp/request`, `POST /api/auth/otp/verify`, `POST /api/auth/logout`, `GET /api/auth/me`; pages `/parent/login`, `/parent`.

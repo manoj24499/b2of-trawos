@@ -30,8 +30,8 @@ model Program {
 model Parent {
   id               String   @id @default(cuid())
   mobile           String   @unique
-  name             String
-  relation         String
+  name             String?
+  relation         String?
   emergencyName    String?
   emergencyMobile  String?
   language         String   @default("en")
