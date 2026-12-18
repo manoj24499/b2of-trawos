@@ -7,7 +7,7 @@ export default async function Register() {
   return (
     <main className="mx-auto max-w-md p-6">
       <h1 className="text-2xl font-extrabold">Registration</h1>
-      <p className="text-[--color-muted]">Signed in. Parent and child steps come next.</p>
+      <p className="text-muted">Signed in. Parent and child steps come next.</p>
       <LogoutButton />
     </main>
   );

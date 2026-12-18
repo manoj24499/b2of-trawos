@@ -12,7 +12,7 @@ export default async function ParentHome() {
   return (
     <main className="mx-auto max-w-md p-6">
       <h1 className="text-2xl font-extrabold">Hi {parent.name ?? "there"}</h1>
-      <p className="text-[--color-muted]">Home screen comes next.</p>
+      <p className="text-muted">Home screen comes next.</p>
       <LogoutButton />
     </main>
   );

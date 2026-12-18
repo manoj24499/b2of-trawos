@@ -4,6 +4,12 @@
 :root {
   --background: #f7f4ff;
   --foreground: #1e1245;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
   --color-muted: #5e5880;
   --color-line: #dcd3f3;
   --color-primary: #5b35d5;
@@ -16,12 +22,6 @@
   --color-sun-dark: #6b5200;
   --color-pink-tint: #ffe1ea;
   --color-pink-dark: #a3173f;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-nunito), system-ui, sans-serif;
 }
 
 body {
