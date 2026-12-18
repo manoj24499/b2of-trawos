@@ -25,7 +25,7 @@ function safeEqual(a: string, b: string): boolean {
 export type IssueResult = { ok: true; code: string; retryAfterMs?: undefined } | { ok: false; retryAfterMs: number };
 
 /** Creates a fresh code and invalidates earlier unused ones. Enforces the resend cooldown. */
-export async function issueOtp(mobile: string, purpose: "LOGIN" | "PICKUP"): Promise<IssueResult> {
+export async function issueOtp(mobile: string, purpose: "LOGIN" | "PICKUP" | "KIOSK"): Promise<IssueResult> {
   const last = await prisma.otpCode.findFirst({ where: { mobile, purpose }, orderBy: { createdAt: "desc" } });
   if (last) {
     const wait = last.createdAt.getTime() + OTP_RESEND_COOLDOWN_MS - Date.now();
@@ -45,7 +45,7 @@ export type VerifyResult =
   | { ok: true }
   | { ok: false; reason: "no_code" | "expired" | "locked" | "wrong"; triesLeft?: number };
 
-export async function verifyOtp(mobile: string, purpose: "LOGIN" | "PICKUP", code: string): Promise<VerifyResult> {
+export async function verifyOtp(mobile: string, purpose: "LOGIN" | "PICKUP" | "KIOSK", code: string): Promise<VerifyResult> {
   const row = await prisma.otpCode.findFirst({ where: { mobile, purpose, usedAt: null }, orderBy: { createdAt: "desc" } });
   if (!row) return { ok: false, reason: "no_code" };
   if (row.expiresAt.getTime() < Date.now()) return { ok: false, reason: "expired" };

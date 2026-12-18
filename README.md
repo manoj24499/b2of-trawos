@@ -39,3 +39,8 @@ APIs: `PUT /api/parent/profile`, `POST /api/children`, `POST|GET /api/children/[
 `/parent` (home: day progress, notice, child cards, shortcuts), `/parent/check-in`, `/parent/check-out`, `/parent/attendance`, `/parent/pickup-people`, `/parent/profile`.
 Phone check-in needs a live camera photo and has no venue restriction. Check-out records the collector, generates a 4-digit pickup code and SMSes it to them.
 To test mid-program locally, move the program start date back (e.g. set `Program.startDate` to today minus 8 days) so "today" is Day 9.
+
+## Kiosk
+`/kiosk` (tablet, landscape): start, mobile + daily code, choose child, photo with 3 s countdown, pickup person, done / already-in / not-checked-in screens. Resets after 60 s idle; done screens return after 8 s.
+Pairing: open `/kiosk/pair` once per tablet and enter `KIOSK_PAIR_CODE` (cookie `ls_kiosk`, revoke by deleting the KioskDevice row). The parent signs in with a fresh code each time; the kiosk holds only a 10-minute token in memory.
+APIs: `POST /api/kiosk/pair`, `POST /api/kiosk/otp/{request,verify}`, `GET /api/kiosk/session`, `POST /api/kiosk/{check-in,check-out}`.

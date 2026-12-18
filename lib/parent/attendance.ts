@@ -34,7 +34,9 @@ export async function todayRows(childIds: string[], today: Date) {
 
 type Fail = { ok: false; error: string; status: number };
 
-export async function checkIn(parentId: string, childId: string, photoBytes: Uint8Array<ArrayBuffer>): Promise<{ ok: true; at: Date } | Fail> {
+export type Source = "PHONE" | "KIOSK";
+
+export async function checkIn(parentId: string, childId: string, photoBytes: Uint8Array<ArrayBuffer>, source: Source = "PHONE"): Promise<{ ok: true; at: Date } | Fail> {
   const info = await todayInfo();
   if (!info || info.phase !== "during") return { ok: false, error: info?.phase === "before" ? "The program has not started yet." : "The program has finished.", status: 400 };
   const child = await prisma.child.findFirst({ where: { id: childId, parentId, consentAt: { not: null } }, select: { id: true } });
@@ -42,7 +44,7 @@ export async function checkIn(parentId: string, childId: string, photoBytes: Uin
   const now = new Date();
   try {
     await prisma.attendanceDay.create({
-      data: { programId: info.program.id, childId, dayNumber: info.dayNumber, date: info.today, checkInAt: now, checkInSource: "PHONE", checkInPhoto: photoBytes, checkInPhotoMime: "image/jpeg" },
+      data: { programId: info.program.id, childId, dayNumber: info.dayNumber, date: info.today, checkInAt: now, checkInSource: source, checkInPhoto: photoBytes, checkInPhotoMime: "image/jpeg" },
     });
   } catch (e) {
     if ((e as { code?: string }).code === "P2002") return { ok: false, error: "Already checked in today.", status: 409 };
@@ -51,7 +53,7 @@ export async function checkIn(parentId: string, childId: string, photoBytes: Uin
   return { ok: true, at: now };
 }
 
-export async function checkOut(parentId: string, childId: string, pickupPersonId: string): Promise<{ ok: true; at: Date; collector: { name: string; mobile: string }; code: string } | Fail> {
+export async function checkOut(parentId: string, childId: string, pickupPersonId: string, source: Source = "PHONE"): Promise<{ ok: true; at: Date; collector: { name: string; mobile: string }; code: string } | Fail> {
   const info = await todayInfo();
   if (!info || info.phase !== "during") return { ok: false, error: "There is no program today.", status: 400 };
   const [child, person] = await Promise.all([
@@ -67,8 +69,14 @@ export async function checkOut(parentId: string, childId: string, pickupPersonId
   const now = new Date();
   const res = await prisma.attendanceDay.updateMany({
     where: { id: row.id, checkOutAt: null },
-    data: { checkOutAt: now, checkOutSource: "PHONE", collectedById: person.id, pickupCode: code },
+    data: { checkOutAt: now, checkOutSource: source, collectedById: person.id, pickupCode: code },
   });
   if (res.count !== 1) return { ok: false, error: "Already checked out today.", status: 409 };
   return { ok: true, at: now, collector: { name: person.name, mobile: person.mobile }, code };
+}
+
+/** Tell the person collecting. Best effort: the check-out is already recorded. */
+export async function notifyCollector(r: { at: Date; collector: { mobile: string }; code: string }) {
+  const { sendSms } = await import("@/lib/sms");
+  await sendSms(r.collector.mobile, `Little Scholars: your child was checked out at ${istClock(r.at)}. Pickup code ${r.code}. Show it to staff if asked.`).catch((e) => console.error("pickup sms failed", e));
 }

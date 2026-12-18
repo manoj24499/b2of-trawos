@@ -1,8 +1,12 @@
-export default function KioskPage() {
-  return (
-    <main className="p-6">
-      <h1 className="text-2xl font-extrabold">Kiosk</h1>
-      <p className="text-muted">Coming next: build from the design canvas.</p>
-    </main>
-  );
+import { redirect } from "next/navigation";
+import { getKioskDevice } from "@/lib/kiosk/session";
+import { todayInfo } from "@/lib/parent/attendance";
+import KioskApp from "@/components/kiosk/KioskApp";
+
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+  if (!(await getKioskDevice())) redirect("/kiosk/pair");
+  const info = await todayInfo();
+  return <KioskApp programName={info?.program.name ?? "Little Scholars"} phase={info?.phase ?? "none"} dayNumber={info?.dayNumber ?? 0} dayCount={info?.program.dayCount ?? 15} endClock={info?.program.endClock ?? ""} />;
 }
