@@ -34,3 +34,8 @@ Then `npx prisma migrate dev` once. Default `.env.example` already points at it.
 ## Registration (parent)
 Steps 2-6 at `/parent/register/{parent,child,photo,pickup,consent}` then `/done`. Progress is saved per step; `/parent/register` resumes at the first unfinished one.
 APIs: `PUT /api/parent/profile`, `POST /api/children`, `POST|GET /api/children/[id]/photo` (owner only), `POST /api/children/[id]/consent`, `POST /api/pickup-people`, `DELETE /api/pickup-people/[id]`.
+
+## Parent home and daily actions
+`/parent` (home: day progress, notice, child cards, shortcuts), `/parent/check-in`, `/parent/check-out`, `/parent/attendance`, `/parent/pickup-people`, `/parent/profile`.
+Phone check-in needs a live camera photo and has no venue restriction. Check-out records the collector, generates a 4-digit pickup code and SMSes it to them.
+To test mid-program locally, move the program start date back (e.g. set `Program.startDate` to today minus 8 days) so "today" is Day 9.

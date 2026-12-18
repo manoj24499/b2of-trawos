@@ -97,6 +97,7 @@ model AttendanceDay {
   checkOutSource String?
   collectedById  String?
   collectedBy    PickupPerson? @relation(fields: [collectedById], references: [id])
+  pickupCode     String?  // sent by SMS to the collector; staff can verify it at the venue
   status         AttendanceStatus @default(PRESENT)
 
   @@unique([childId, date])

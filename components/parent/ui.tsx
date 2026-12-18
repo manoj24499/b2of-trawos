@@ -64,3 +64,22 @@ export async function postJson(url: string, method: string, body: unknown): Prom
     return { ok: false, data: { error: "No connection. Check your internet and try again." } };
   }
 }
+
+/** Frame for pages opened from Home: round back button and a yellow title chip. */
+export function InnerShell({ title, back = "/parent", children }: { title: string; back?: string; children: React.ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-6 pt-5">
+      <div className="mb-4 flex h-12 items-center justify-between">
+        <Link href={back} aria-label="Back" className="flex size-11 items-center justify-center rounded-full border border-line bg-white"><ChevronLeft size={22} /></Link>
+        <span className="rounded-full bg-sun-tint px-4 py-1 text-[15px] font-extrabold text-sun-dark">{title}</span>
+        <span className="w-11" />
+      </div>
+      {children}
+    </main>
+  );
+}
+
+export function ChildPhoto({ id, name, size = 54 }: { id: string; name: string; size?: number }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/api/children/${id}/photo`} alt={`${name}'s photo`} width={size} height={size} style={{ width: size, height: size }} className="shrink-0 rounded-full bg-mint-tint object-cover" />;
+}

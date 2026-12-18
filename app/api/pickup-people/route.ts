@@ -10,6 +10,13 @@ const Body = z.object({
   mobile: z.string().transform((v) => normalizeMobile(v)).refine((v): v is string => !!v, "Enter a valid mobile number."),
 });
 
+export async function GET() {
+  const who = await requireParent();
+  if ("res" in who) return who.res;
+  const people = await prisma.pickupPerson.findMany({ where: { parentId: who.parentId, active: true }, orderBy: [{ primary: "desc" }, { createdAt: "asc" }], select: { id: true, name: true, relation: true, mobile: true, primary: true } });
+  return NextResponse.json({ people });
+}
+
 export async function POST(req: Request) {
   const who = await requireParent();
   if ("res" in who) return who.res;
