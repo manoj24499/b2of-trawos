@@ -27,7 +27,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ kind: string }>
   } else if (kind === "audit") {
     const rows = await prisma.auditLog.findMany({ include: { admin: true }, orderBy: { at: "desc" }, take: CSV_EXPORT_ROW_CAP });
     name = "audit-log";
-    csv = buildCsv("When (IST),Admin,Action,Entity,Entity id,Before,After,Reason", rows.map((r) => [ist(r.at), r.admin?.name ?? "", r.action, r.entity, r.entityId, JSON.stringify(r.before ?? ""), JSON.stringify(r.after ?? ""), r.reason ?? ""].map((v) => f(String(v))).join(",")));
+    csv = buildCsv("When (IST),Admin,Action,Entity,Entity id,Before,After,Reason", rows.map((r) => [ist(r.at), r.admin?.name ?? r.adminName ?? "", r.action, r.entity, r.entityId, JSON.stringify(r.before ?? ""), JSON.stringify(r.after ?? ""), r.reason ?? ""].map((v) => f(String(v))).join(",")));
   } else return NextResponse.json({ error: "Unknown export." }, { status: 404 });
 
   await audit(a.admin.id, "export", "Export", kind, { after: { file: name } });

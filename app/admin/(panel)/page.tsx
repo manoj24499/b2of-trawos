@@ -27,7 +27,7 @@ export default async function Dashboard() {
         <section className={card}>
           <h2 className="mb-3 text-lg font-extrabold">Recent changes</h2>
           {recent.length === 0 && <p className="font-semibold text-muted">No changes recorded yet.</p>}
-          <ul className="divide-y divide-line">{recent.map((r) => <li key={r.id} className="py-2.5"><p className="font-extrabold">{r.action}</p><p className="text-sm font-semibold text-muted">{r.admin?.name ?? "System"} · {r.at.toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}{r.reason ? ` · ${r.reason}` : ""}</p></li>)}</ul>
+          <ul className="divide-y divide-line">{recent.map((r) => <li key={r.id} className="py-2.5"><p className="font-extrabold">{r.action}</p><p className="text-sm font-semibold text-muted">{r.admin?.name ?? r.adminName ?? "System"} · {r.at.toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}{r.reason ? ` · ${r.reason}` : ""}</p></li>)}</ul>
           <Link href="/admin/audit" className="mt-3 inline-block font-extrabold text-primary-dark underline">Open audit log</Link>
         </section>
       </div>

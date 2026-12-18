@@ -33,13 +33,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
       </div>
       <div className={`${card} !p-0 overflow-hidden`}>
         <table className="w-full text-left text-[15px]">
-          <thead className="bg-background text-sm text-muted"><tr>{["Child", "Status", "Check-in", "Check-out", "Collected by", "Pickup code", ""].map((h) => <th key={h} className="px-4 py-3 font-extrabold">{h}</th>)}</tr></thead>
+          <thead className="bg-background text-sm text-muted"><tr>{["Photo", "Child", "Status", "Check-in", "Check-out", "Collected by", "Pickup code", ""].map((h) => <th key={h} className="px-4 py-3 font-extrabold">{h}</th>)}</tr></thead>
           <tbody className="divide-y divide-line">
             {children.map((c) => {
               const r = byChild.get(c.id), s = statusOf(r);
               return (
                 <tr key={c.id}>
-                  <td className="px-4 py-3 font-extrabold">{c.name}{c.allergies.length > 0 && <span className="ml-2 rounded-full bg-pink-tint px-2 py-0.5 text-xs font-extrabold text-pink-dark">Allergy</span>}</td>
+                  <td className="px-4 py-2">{r?.checkInAt && r.checkInSource !== "ADMIN" ? <a href={`/api/admin/photo/checkin/${r.id}`} target="_blank" rel="noreferrer" aria-label={`Check-in photo of ${c.name}`}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`/api/admin/photo/checkin/${r.id}`} alt="" loading="lazy" className="size-11 rounded-xl object-cover" /></a> : <span className="block size-11 rounded-xl bg-background" />}</td>
+                  <td className="px-4 py-3 font-extrabold"><Link href={`/admin/children/${c.id}`}>{c.name}</Link>{c.allergies.length > 0 && <span className="ml-2 rounded-full bg-pink-tint px-2 py-0.5 text-xs font-extrabold text-pink-dark">Allergy</span>}</td>
                   <td className="px-4 py-3"><StatusChip status={s} /></td>
                   <td className="px-4 py-3 font-semibold">{fmtClock(r?.checkInAt ?? null) || "—"}{r?.checkInSource && <span className="ml-1.5 text-xs text-muted">{r.checkInSource.toLowerCase()}</span>}</td>
                   <td className="px-4 py-3 font-semibold">{fmtClock(r?.checkOutAt ?? null) || "—"}</td>

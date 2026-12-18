@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
           <thead className="bg-background text-sm text-muted"><tr>{["Code", "Child", "Parent", "Mobile", "Allergies"].map((h) => <th key={h} className="px-4 py-3 font-extrabold">{h}</th>)}</tr></thead>
           <tbody className="divide-y divide-line">
             {children.map((c) => (
-              <tr key={c.id}><td className="px-4 py-3 font-bold text-muted">{c.code}</td><td className="px-4 py-3 font-extrabold">{c.name}</td><td className="px-4 py-3 font-semibold">{c.parent.name ?? "—"}</td><td className="px-4 py-3 font-semibold">{c.parent.mobile}</td><td className="px-4 py-3">{c.allergies.length ? <span className="rounded-full bg-pink-tint px-3 py-1 text-[13px] font-extrabold text-pink-dark">{c.allergies.join(", ")}</span> : <span className="text-muted">None</span>}</td></tr>
+              <tr key={c.id}><td className="px-4 py-3 font-bold text-muted">{c.code}</td><td className="px-4 py-3 font-extrabold"><Link href={`/admin/children/${c.id}`} className="underline decoration-line underline-offset-4">{c.name}</Link></td><td className="px-4 py-3 font-semibold">{c.parent.name ?? "—"}</td><td className="px-4 py-3 font-semibold">{c.parent.mobile}</td><td className="px-4 py-3">{c.allergies.length ? <span className="rounded-full bg-pink-tint px-3 py-1 text-[13px] font-extrabold text-pink-dark">{c.allergies.join(", ")}</span> : <span className="text-muted">None</span>}</td></tr>
             ))}
           </tbody>
         </table>

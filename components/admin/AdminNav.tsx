@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Calendar, Download, Flag, LayoutGrid, LogOut, ScrollText, Users } from "lucide-react";
+import { Calendar, Download, Flag, LayoutGrid, LogOut, ScrollText, ShieldCheck, Users } from "lucide-react";
 
 const ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutGrid },
@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/admin/children", label: "Children", icon: Users },
   { href: "/admin/attendance", label: "Attendance", icon: Calendar },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
+  { href: "/admin/admins", label: "Admins", icon: ShieldCheck },
   { href: "/admin/audit#reports", label: "Reports", icon: Download },
 ];
 

@@ -48,3 +48,12 @@ APIs: `POST /api/kiosk/pair`, `POST /api/kiosk/otp/{request,verify}`, `GET /api/
 ## Admin
 `/admin` (laptop): sign in with email + password (bcrypt, 12 h session cookie `ls_admin`, rate limited). Create the first admin with `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env` then `npx prisma db seed`.
 Pages: Dashboard, Program (dates, hours, announcements, kiosk tablets), Children (search, CSV), Attendance (per day, correct status with a required reason), Audit log and CSV reports. Every change and export is written to `AuditLog`.
+
+## Production checklist
+- Set `SESSION_SECRET` (32+ random chars), `DATABASE_URL`, `APP_URL` (https), a real `SMS_PROVIDER`, and `KIOSK_PAIR_CODE` (12+ chars, or leave empty to disable pairing). In production the server refuses to start if any are unsafe (`instrumentation.ts`).
+- Serve only over HTTPS (HSTS is sent in production). Run `npx prisma migrate deploy` on each release.
+- Cross-site POSTs to `/api` are rejected (`proxy.ts`); pages and APIs send `Cache-Control: no-store`.
+- Backups: `scripts/backup.sh` nightly (pg_dump, 14 days kept); copy them off the server and test a restore.
+- Housekeeping: run `npx tsx scripts/purge.ts` daily to drop expired codes and old rate-limit rows.
+- Monitoring: `GET /api/health` returns 200 only when the database answers.
+- Known: `npm audit` reports issues in the Prisma CLI's own tooling (build/deploy time only, not in the running site).

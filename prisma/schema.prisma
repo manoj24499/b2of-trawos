@@ -107,7 +107,7 @@ model AttendanceDay {
 model OtpCode {
   id        String   @id @default(cuid())
   mobile    String
-  purpose   String   // LOGIN | PICKUP
+  purpose   String   // LOGIN | PICKUP | KIOSK
   codeHash  String
   attempts  Int      @default(0)
   expiresAt DateTime
@@ -133,6 +133,7 @@ model AuditLog {
   at          DateTime @default(now())
   adminId     String?
   admin       AdminUser? @relation(fields: [adminId], references: [id])
+  adminName   String?  // kept even if the admin account is later removed
   action      String
   entity      String
   entityId    String
