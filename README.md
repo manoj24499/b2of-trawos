@@ -57,3 +57,6 @@ Pages: Dashboard, Program (dates, hours, announcements, kiosk tablets), Children
 - Housekeeping: run `npx tsx scripts/purge.ts` daily to drop expired codes and old rate-limit rows.
 - Monitoring: `GET /api/health` returns 200 only when the database answers.
 - Known: `npm audit` reports issues in the Prisma CLI's own tooling (build/deploy time only, not in the running site).
+
+## Deploying
+See `deploy/README.md` (pm2 + nginx + PostgreSQL on Ubuntu, with scripts and config files).
