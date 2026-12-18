@@ -6,8 +6,7 @@ import { requireKiosk } from "@/lib/kiosk/api";
 import { getClientIp, isRateLimited } from "@/lib/rateLimit";
 import { normalizeMobile } from "@/lib/auth/mobile";
 import { issueOtp } from "@/lib/auth/otp";
-import { isProductionRuntime } from "@/lib/isProduction";
-import { otpMessage, sendSms } from "@/lib/sms";
+import { otpMessage, sendSms, showCodeOnScreen } from "@/lib/sms";
 
 const Body = z.object({ mobile: z.string() });
 
@@ -33,5 +32,5 @@ export async function POST(req: Request) {
     await prisma.otpCode.deleteMany({ where: { mobile, purpose: "KIOSK", usedAt: null } });
     return NextResponse.json({ error: "We could not send the code. Please try again." }, { status: 502 });
   }
-  return NextResponse.json({ ok: true, ...(isProductionRuntime() ? {} : { devCode: issued.code }) });
+  return NextResponse.json({ ok: true, ...(showCodeOnScreen() ? { devCode: issued.code } : {}) });
 }

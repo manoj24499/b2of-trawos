@@ -3,10 +3,9 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getClientIp, isRateLimited } from "@/lib/rateLimit";
 import { PayloadTooLargeError, readJsonWithLimit } from "@/lib/readJsonBody";
-import { isProductionRuntime } from "@/lib/isProduction";
 import { normalizeMobile } from "@/lib/auth/mobile";
 import { issueOtp } from "@/lib/auth/otp";
-import { otpMessage, sendSms } from "@/lib/sms";
+import { otpMessage, sendSms, showCodeOnScreen } from "@/lib/sms";
 
 const Body = z.object({ mobile: z.string() });
 
@@ -41,5 +40,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "We could not send the code. Please try again." }, { status: 502 });
   }
 
-  return NextResponse.json({ ok: true, ...(isProductionRuntime() ? {} : { devCode: issued.code }) });
+  return NextResponse.json({ ok: true, ...(showCodeOnScreen() ? { devCode: issued.code } : {}) });
 }

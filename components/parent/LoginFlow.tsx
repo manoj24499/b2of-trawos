@@ -108,7 +108,7 @@ export default function LoginFlow() {
           ))}
         </div>
       </div>
-      {devCode && <p className="mt-3 rounded-xl bg-sun-tint p-2 text-sm font-bold text-sun-dark">Dev only: code is {devCode}</p>}
+      {devCode && <p className="mt-3 rounded-xl bg-sun-tint p-2 text-sm font-bold text-sun-dark">Demo mode: your code is {devCode}</p>}
       {error && <p role="alert" className="mt-4 flex items-center gap-2 rounded-2xl bg-pink-tint p-3 text-sm font-bold text-pink-dark"><TriangleAlert size={18} />{error}</p>}
       <div className="mt-4 flex items-center justify-between text-sm font-extrabold">
         <button type="button" disabled={cooldown > 0 || busy} onClick={() => void sendCode()} className="min-h-11 text-primary-dark underline disabled:text-muted disabled:no-underline">

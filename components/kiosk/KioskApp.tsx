@@ -173,7 +173,7 @@ export default function KioskApp({ programName, phase, dayNumber, dayCount, endC
               ) : (
                 <div className="mt-7 flex gap-2.5" aria-label="Code">{Array.from({ length: 6 }, (_, i) => <span key={i} className={`flex h-[84px] w-[62px] items-center justify-center rounded-[18px] border-[3px] bg-white text-4xl font-extrabold ${error ? "border-pink-dark bg-pink-tint" : i === code.length ? "border-primary" : "border-line"}`}>{code[i] ?? ""}</span>)}</div>
               )}
-              {devCode && view === "otp" && <p className="mt-3 rounded-xl bg-sun-tint px-3 py-2 text-base font-bold text-sun-dark">Dev only: code is {devCode}</p>}
+              {devCode && view === "otp" && <p className="mt-3 rounded-xl bg-sun-tint px-3 py-2 text-base font-bold text-sun-dark">Demo mode: your code is {devCode}</p>}
               {error && <p role="alert" className="mt-4 flex items-center gap-2 rounded-2xl bg-pink-tint p-3 text-lg font-bold text-pink-dark"><AlertTriangle size={22} className="shrink-0" />{error}</p>}
               {view === "otp" && (
                 <div className="mt-5 flex items-center gap-5 text-lg font-bold">
