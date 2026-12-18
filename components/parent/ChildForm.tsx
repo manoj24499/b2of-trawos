@@ -16,7 +16,7 @@ function ageFrom(dob: string): number | null {
   return a;
 }
 
-export default function ChildForm({ initial }: { initial: { name: string; dob: string; allergies: string[]; medicalNotes: string } }) {
+export default function ChildForm({ initial, editId }: { initial: { name: string; dob: string; allergies: string[]; medicalNotes: string }; editId?: string }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -28,9 +28,9 @@ export default function ChildForm({ initial }: { initial: { name: string; dob: s
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setError(null);
-    const { ok, data } = await postJson("/api/children", "POST", v);
+    const { ok, data } = editId ? await postJson(`/api/children/${editId}`, "PUT", v) : await postJson("/api/children", "POST", v);
     if (!ok) { setError({ message: String(data.error ?? "Something went wrong."), field: data.field as string | undefined }); setBusy(false); return; }
-    router.push("/parent/register/photo");
+    if (editId) { router.push("/parent/profile"); router.refresh(); } else router.push("/parent/register/photo");
   }
 
   return (

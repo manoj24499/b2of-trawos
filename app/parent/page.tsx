@@ -14,7 +14,8 @@ export default async function ParentHome() {
   if (!session) redirect("/parent/login");
   const parent = await prisma.parent.findUnique({ where: { id: session.parentId } });
   if (!parent) redirect("/parent/login");
-  if ((await nextStep(parent.id)) !== "home") redirect("/parent/register");
+  // Only first-time registration is forced. A parent adding another child can leave and use the app meanwhile.
+  if ((await nextStep(parent.id)) !== "home" && (await prisma.child.count({ where: { parentId: parent.id, consentAt: { not: null } } })) === 0) redirect("/parent/register");
 
   const [info, children] = await Promise.all([todayInfo(), registeredChildren(parent.id)]);
   const rows = info ? await todayRows(children.map((c) => c.id), info.today) : new Map();

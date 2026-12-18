@@ -7,7 +7,7 @@ import { ErrorNote, Field, inputBox, inputEl, postJson, primaryBtn } from "./ui"
 
 type Initial = { name: string; relation: string; emergencyName: string; emergencyMobile: string; mobile: string };
 
-export default function ParentForm({ initial }: { initial: Initial }) {
+export default function ParentForm({ initial, editing = false }: { initial: Initial; editing?: boolean }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -20,13 +20,13 @@ export default function ParentForm({ initial }: { initial: Initial }) {
     setBusy(true); setError(null);
     const { ok, data } = await postJson("/api/parent/profile", "PUT", { name: v.name, relation: v.relation, emergencyName: v.emergencyName, emergencyMobile: v.emergencyMobile });
     if (!ok) { setError({ message: String(data.error ?? "Something went wrong."), field: data.field as string | undefined }); setBusy(false); return; }
-    router.push("/parent/register/child");
+    if (editing) { router.push("/parent/profile"); router.refresh(); } else router.push("/parent/register/child");
   }
 
   return (
     <form onSubmit={submit} className="flex flex-1 flex-col">
       <h1 className="text-3xl font-extrabold">About you</h1>
-      <p className="mt-1.5 font-semibold text-muted">The parent or guardian managing this registration.</p>
+      <p className="mt-1.5 font-semibold text-muted">{editing ? "Update your details. Your mobile number cannot be changed here." : "The parent or guardian managing this registration."}</p>
       <div className="mt-5 flex flex-col gap-4">
         <Field label="Full name" error={err("name")}><span className={inputBox}><User size={20} className="text-primary" /><input className={inputEl} autoComplete="name" value={v.name} onChange={set("name")} /></span></Field>
         <Field label="Relationship to child" error={err("relation")}>

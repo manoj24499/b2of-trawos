@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Pencil, Plus } from "lucide-react";
 import { registrationParent } from "@/lib/parent/guard";
 import { registeredChildren } from "@/lib/parent/attendance";
 import { ageOn } from "@/lib/parent/age";
@@ -26,9 +28,11 @@ export default async function Page() {
             <ChildPhoto id={c.id} name={c.name} size={52} />
             <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[17px] font-extrabold">{c.name}</span><span className="text-sm font-semibold text-muted">{ageOn(c.dob)} yrs · {c.code}</span></span>
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${c.allergies.length ? "bg-pink-tint text-pink-dark" : "bg-mint-tint text-mint-dark"}`}>{c.allergies.length ? c.allergies.join(", ") : "No allergy"}</span>
+            <Link href={`/parent/profile/child/${c.id}`} aria-label={`Edit ${c.name}`} className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line"><Pencil size={16} /></Link>
           </li>
         ))}
       </ul>
+      <Link href="/parent/register/child" className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-dashed border-line bg-white font-extrabold text-primary-dark"><Plus size={18} />Add another child</Link>
       <div className="mt-auto flex justify-center pt-5"><LogoutButton /></div>
     </InnerShell>
   );
