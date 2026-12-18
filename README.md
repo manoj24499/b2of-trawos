@@ -44,3 +44,7 @@ To test mid-program locally, move the program start date back (e.g. set `Program
 `/kiosk` (tablet, landscape): start, mobile + daily code, choose child, photo with 3 s countdown, pickup person, done / already-in / not-checked-in screens. Resets after 60 s idle; done screens return after 8 s.
 Pairing: open `/kiosk/pair` once per tablet and enter `KIOSK_PAIR_CODE` (cookie `ls_kiosk`, revoke by deleting the KioskDevice row). The parent signs in with a fresh code each time; the kiosk holds only a 10-minute token in memory.
 APIs: `POST /api/kiosk/pair`, `POST /api/kiosk/otp/{request,verify}`, `GET /api/kiosk/session`, `POST /api/kiosk/{check-in,check-out}`.
+
+## Admin
+`/admin` (laptop): sign in with email + password (bcrypt, 12 h session cookie `ls_admin`, rate limited). Create the first admin with `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env` then `npx prisma db seed`.
+Pages: Dashboard, Program (dates, hours, announcements, kiosk tablets), Children (search, CSV), Attendance (per day, correct status with a required reason), Audit log and CSV reports. Every change and export is written to `AuditLog`.
